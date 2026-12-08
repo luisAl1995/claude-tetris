@@ -96,7 +96,7 @@ El juego se compone de tres archivos que cooperan:
 
 Define la estructura visual:
 
-- Un `<canvas id="board">` de **300 × 600** píxeles donde se renderiza el tablero.
+- Un `<canvas id="board">` de **420 × 600** píxeles donde se renderiza el tablero.
 - Un panel lateral con `SCORE`, `LINES`, `LEVEL`, vista de la siguiente pieza y la lista de controles.
 - Un overlay para los estados **PAUSA** y **GAME OVER**.
 
@@ -170,7 +170,7 @@ Algunos parámetros fáciles de tunear en `game.js`:
 
 | Constante      | Significado                              | Por defecto           |
 | -------------- | ---------------------------------------- | --------------------- |
-| `COLS`         | Columnas del tablero                     | `10`                  |
+| `COLS`         | Columnas del tablero                     | `14`                  |
 | `ROWS`         | Filas del tablero                        | `20`                  |
 | `BLOCK`        | Tamaño en píxeles de cada celda          | `30`                  |
 | `COLORS`       | Paleta de colores por tipo de pieza      | 7 colores             |

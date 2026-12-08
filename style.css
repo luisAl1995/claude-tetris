@@ -27,6 +27,8 @@ body {
 
 #board {
   display: block;
+  max-width: 100%;
+  height: auto;
   border: 1px solid #2a2a3a;
   background: #1a1a25;
   border-radius: 4px;
