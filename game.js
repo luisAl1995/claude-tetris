@@ -10,8 +10,8 @@ const COLORS = [
   '#ffd54f', // O - yellow
   '#ba68c8', // T - purple
   '#81c784', // S - green
-  '#e57373', // Z - red
-  '#7986cb', // J - indigo
+  '#ff7b8a', // Z - red
+  '#7e9bff', // J - blue
   '#ffb74d', // L - orange
 ];
 
@@ -156,21 +156,38 @@ function updateHUD() {
   levelEl.textContent = level;
 }
 
+function roundRect(context, x, y, w, h, r) {
+  context.beginPath();
+  context.moveTo(x + r, y);
+  context.arcTo(x + w, y, x + w, y + h, r);
+  context.arcTo(x + w, y + h, x, y + h, r);
+  context.arcTo(x, y + h, x, y, r);
+  context.arcTo(x, y, x + w, y, r);
+  context.closePath();
+}
+
 function drawBlock(context, x, y, colorIndex, size, alpha) {
   if (!colorIndex) return;
-  const color = COLORS[colorIndex];
+  const px = x * size + 2;
+  const py = y * size + 2;
+  const s = size - 4;
   context.globalAlpha = alpha ?? 1;
-  context.fillStyle = color;
-  context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
-  // highlight
-  context.fillStyle = 'rgba(255,255,255,0.12)';
-  context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
+  roundRect(context, px, py, s, s, 7);
+  context.fillStyle = COLORS[colorIndex];
+  context.fill();
+  // brillo suave
+  const g = context.createLinearGradient(px, py, px, py + s);
+  g.addColorStop(0, 'rgba(255,255,255,0.45)');
+  g.addColorStop(0.5, 'rgba(255,255,255,0)');
+  g.addColorStop(1, 'rgba(0,0,0,0.15)');
+  context.fillStyle = g;
+  context.fill();
   context.globalAlpha = 1;
 }
 
 function drawGrid() {
-  ctx.strokeStyle = '#22222e';
-  ctx.lineWidth = 0.5;
+  ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+  ctx.lineWidth = 1;
   for (let c = 1; c < COLS; c++) {
     ctx.beginPath();
     ctx.moveTo(c * BLOCK, 0);
@@ -199,7 +216,7 @@ function draw() {
   for (let r = 0; r < current.shape.length; r++)
     for (let c = 0; c < current.shape[r].length; c++)
       if (current.shape[r][c])
-        drawBlock(ctx, current.x + c, gy + r, current.shape[r][c], BLOCK, 0.2);
+        drawBlock(ctx, current.x + c, gy + r, current.shape[r][c], BLOCK, 0.28);
 
   // current piece
   for (let r = 0; r < current.shape.length; r++)
@@ -221,8 +238,9 @@ function drawNext() {
 function endGame() {
   gameOver = true;
   cancelAnimationFrame(animId);
-  overlayTitle.textContent = 'GAME OVER';
+  overlayTitle.textContent = '¡Fin del juego!';
   overlayScore.textContent = `Puntuación: ${score.toLocaleString()}`;
+  restartBtn.textContent = 'Jugar de nuevo';
   overlay.classList.remove('hidden');
 }
 
@@ -231,11 +249,13 @@ function togglePause() {
   paused = !paused;
   if (!paused) {
     lastTime = performance.now();
-    loop(lastTime);
+    overlay.classList.add('hidden');
+    animId = requestAnimationFrame(loop);
   } else {
     cancelAnimationFrame(animId);
-    overlayTitle.textContent = 'PAUSA';
+    overlayTitle.textContent = 'Pausa';
     overlayScore.textContent = '';
+    restartBtn.textContent = 'Continuar';
     overlay.classList.remove('hidden');
   }
 }
@@ -274,31 +294,53 @@ function init() {
   animId = requestAnimationFrame(loop);
 }
 
-document.addEventListener('keydown', e => {
-  if (e.code === 'KeyP') { togglePause(); return; }
+function doAction(action) {
+  if (action === 'pause') { togglePause(); return; }
   if (paused || gameOver) return;
-  switch (e.code) {
-    case 'ArrowLeft':
+  switch (action) {
+    case 'left':
       if (!collide(current.shape, current.x - 1, current.y)) current.x--;
       break;
-    case 'ArrowRight':
+    case 'right':
       if (!collide(current.shape, current.x + 1, current.y)) current.x++;
       break;
-    case 'ArrowDown':
+    case 'down':
       softDrop();
       break;
-    case 'ArrowUp':
-    case 'KeyX':
+    case 'rotate':
       tryRotate();
       break;
-    case 'Space':
-      e.preventDefault();
+    case 'drop':
       hardDrop();
       break;
   }
   updateHUD();
+}
+
+const KEY_ACTIONS = {
+  KeyP: 'pause',
+  ArrowLeft: 'left',
+  ArrowRight: 'right',
+  ArrowDown: 'down',
+  ArrowUp: 'rotate',
+  KeyX: 'rotate',
+  Space: 'drop',
+};
+
+document.addEventListener('keydown', e => {
+  const action = KEY_ACTIONS[e.code];
+  if (!action) return;
+  e.preventDefault();
+  doAction(action);
 });
 
-restartBtn.addEventListener('click', init);
+document.querySelectorAll('.touch-controls button').forEach(btn => {
+  btn.addEventListener('click', () => doAction(btn.dataset.action));
+});
+
+restartBtn.addEventListener('click', () => {
+  if (paused && !gameOver) togglePause();
+  else init();
+});
 
 init();

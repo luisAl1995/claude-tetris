@@ -8,46 +8,57 @@
 </head>
 <body>
   <div class="wrapper">
+    <h1 class="title">TETRIS</h1>
+
     <div class="game-container">
       <canvas id="board" width="300" height="600"></canvas>
 
       <aside class="panel">
         <div class="panel-section">
-          <span class="label">SCORE</span>
+          <span class="label">Puntos</span>
           <span class="value" id="score">0</span>
         </div>
         <div class="panel-section">
-          <span class="label">LINES</span>
+          <span class="label">Líneas</span>
           <span class="value" id="lines">0</span>
         </div>
         <div class="panel-section">
-          <span class="label">LEVEL</span>
+          <span class="label">Nivel</span>
           <span class="value" id="level">1</span>
         </div>
 
         <div class="panel-section">
-          <span class="label">NEXT</span>
+          <span class="label">Siguiente</span>
           <canvas id="next-canvas" width="120" height="120"></canvas>
         </div>
 
         <div class="panel-section controls">
-          <span class="label">CONTROLS</span>
+          <span class="label">Controles</span>
           <ul>
             <li><kbd>←</kbd><kbd>→</kbd> mover</li>
             <li><kbd>↑</kbd> rotar</li>
             <li><kbd>↓</kbd> bajar</li>
-            <li><kbd>Space</kbd> caída</li>
+            <li><kbd>Espacio</kbd> caída</li>
             <li><kbd>P</kbd> pausa</li>
           </ul>
         </div>
       </aside>
     </div>
 
+    <div class="touch-controls">
+      <button data-action="left" aria-label="Izquierda">←</button>
+      <button data-action="rotate" aria-label="Rotar">⟳</button>
+      <button data-action="right" aria-label="Derecha">→</button>
+      <button data-action="down" aria-label="Bajar">↓</button>
+      <button data-action="drop" aria-label="Caída">⤓</button>
+      <button data-action="pause" aria-label="Pausa">⏸</button>
+    </div>
+
     <div id="overlay" class="overlay hidden">
       <div class="overlay-box">
         <p id="overlay-title">GAME OVER</p>
         <p id="overlay-score"></p>
-        <button id="restart-btn">Reiniciar</button>
+        <button id="restart-btn" class="btn">Jugar de nuevo</button>
       </div>
     </div>
   </div>
