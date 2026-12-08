@@ -1,6 +1,6 @@
 'use strict';
 
-const COLS = 10;
+const COLS = 14;
 const ROWS = 20;
 const BLOCK = 30;
 
